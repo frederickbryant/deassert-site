@@ -1430,30 +1430,6 @@ html:not([data-ready]) .sym path {
   border-top: 1px solid var(--line);
 }
 
-.install .steps {
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 2.25rem;
-}
-
-.install .step {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.install .step .num {
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-bottom: 1rem;
-  border-radius: 50%;
-  border: 1px solid color-mix(in display-p3, var(--green-fill) 32%, var(--line-strong));
-  color: var(--green);
-  font-size: .78rem;
-  font-weight: 550;
-  letter-spacing: 0;
-}
-
 .terminal {
   margin-top: 2.75rem;
   max-width: 38rem;
