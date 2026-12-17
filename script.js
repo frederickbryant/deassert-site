@@ -207,7 +207,7 @@
   }
 
   // Keep hero version text and Preferences -> About version synced with the latest GitHub Release.
-  let latestVersion = '0.1.2';
+  let latestVersion = '0.1.3';
   const applyVersion = (version, build) => {
     if (!version) return;
     latestVersion = version;

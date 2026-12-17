@@ -1413,19 +1413,8 @@ html:not([data-ready]) .sym path {
 }
 
 .how {
-  display: grid;
-  grid-template-columns: minmax(13rem, 1fr) 2.25fr;
-  column-gap: 3.5rem;
-  align-items: start;
   padding: 6rem 0 5.5rem;
   border-top: 1px solid var(--line);
-}
-
-.how .steps {
-  grid-template-columns: repeat(2, 1fr);
-  column-gap: 2.75rem;
-  row-gap: 2.5rem;
-  margin-top: 0;
 }
 
 .note {
@@ -1730,11 +1719,6 @@ footer {
 /* ------------------------------------------------------------ Small screens */
 
 @media (max-width: 62rem) {
-  .how {
-    grid-template-columns: 1fr;
-    row-gap: 2rem;
-  }
-
   .steps,
   .use .steps,
   .how .steps,
