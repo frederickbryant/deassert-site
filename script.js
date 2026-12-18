@@ -183,13 +183,25 @@
   const panes = [...(prefsEl?.querySelectorAll('.prefs-pane') || [])];
   const setPrefsTab = (tabName) => {
     if (!tabsWrap) return;
+    const prevTab = tabsWrap.dataset.active || 'general';
     tabsWrap.dataset.active = tabName;
     tabBtns.forEach((b) => {
       const on = b.dataset.tab === tabName;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
     });
-    panes.forEach((p) => { p.hidden = p.dataset.pane !== tabName; });
+    panes.forEach((p) => {
+      const active = p.dataset.pane === tabName;
+      p.hidden = !active;
+      if (active && prevTab !== tabName && !reduce && p.animate) {
+        const dx = tabName === 'about' ? 22 : -22;
+        p.animate(
+          [{ opacity: 0, transform: `translateX(${dx}px)` },
+           { opacity: 1, transform: 'translateX(0)' }],
+          { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' }
+        );
+      }
+    });
     closePicker();
   };
   tabBtns.forEach((btn) => {
@@ -198,18 +210,136 @@
     });
   });
 
+  const pulsePrefs = () => {
+    if (!prefsEl || reduce) return;
+    prefsEl.classList.remove('is-pulsing');
+    void prefsEl.offsetWidth;
+    prefsEl.classList.add('is-pulsing');
+  };
+  prefsEl?.addEventListener('animationend', () => {
+    prefsEl.classList.remove('is-pulsing');
+  });
+
+  const focusPrefsWindow = () => {
+    if (!prefsEl) return;
+    setPrefsTab('general');
+    prefsEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    pulsePrefs();
+  };
+
   const openPrefsBtn = document.getElementById('open-prefs-demo');
-  if (openPrefsBtn && prefsEl) {
-    openPrefsBtn.addEventListener('click', () => {
-      setPrefsTab('general');
-      prefsEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
-    });
+  if (openPrefsBtn) {
+    openPrefsBtn.addEventListener('click', focusPrefsWindow);
   }
 
+  // Menu bar icon visibility toggle ("Show menu bar icon"), clickable status item, and Quit / Open Deassert state
+  const demosEl = document.querySelector('.demos');
+  const menubarIconBtn = document.getElementById('menubar-icon-btn');
+  const prefMenubarCheckbox = document.getElementById('pref-menubar-icon');
+  const menuStageNote = document.getElementById('menu-stage-note');
+  const menuStageText = document.getElementById('menu-stage-text');
+  const menuStageAction = document.getElementById('menu-stage-action');
+  const menuQuitBtn = document.getElementById('menu-quit');
+  const prefsQuitBtn = document.getElementById('prefs-quit');
+  const quitOverlayEl = document.getElementById('demos-quit-overlay');
+  const relaunchBtn = document.getElementById('relaunch-demo');
+
+  let menuOpen = true;
+  let isQuit = false;
+
+  const syncMenuStage = () => {
+    const showIcon = prefMenubarCheckbox ? prefMenubarCheckbox.checked : true;
+    const menuVisible = !isQuit && showIcon && menuOpen;
+
+    if (menubarIconBtn) {
+      menubarIconBtn.classList.toggle('is-hidden', !showIcon || isQuit);
+      menubarIconBtn.setAttribute('aria-expanded', String(menuVisible));
+      if (!showIcon || isQuit) menubarIconBtn.setAttribute('tabindex', '-1');
+      else menubarIconBtn.removeAttribute('tabindex');
+    }
+
+    if (menuEl) {
+      menuEl.classList.toggle('is-closed', !menuVisible);
+      menuEl.setAttribute('aria-hidden', String(!menuVisible));
+    }
+
+    if (menuStageNote) {
+      const showNote = !isQuit && !menuVisible;
+      menuStageNote.classList.toggle('is-visible', showNote);
+      menuStageNote.setAttribute('aria-hidden', String(!showNote));
+      if (!showIcon) {
+        if (menuStageText) {
+          menuStageText.textContent = 'Menu bar icon hidden — Deassert is running in the background.';
+        }
+        if (menuStageAction) menuStageAction.hidden = false;
+      } else {
+        if (menuStageText) {
+          menuStageText.textContent = 'Click the Deassert icon in the menu bar above to open the menu.';
+        }
+        if (menuStageAction) menuStageAction.hidden = true;
+      }
+    }
+
+    if (demosEl) {
+      if (isQuit) demosEl.dataset.quit = 'true';
+      else delete demosEl.dataset.quit;
+    }
+    if (quitOverlayEl) {
+      quitOverlayEl.setAttribute('aria-hidden', String(!isQuit));
+    }
+    document.querySelector('.cursor-circle')?.classList.remove('hovering');
+  };
+
+  menubarIconBtn?.addEventListener('click', () => {
+    if (isQuit || (prefMenubarCheckbox && !prefMenubarCheckbox.checked)) return;
+    menuOpen = !menuOpen;
+    syncMenuStage();
+  });
+
+  prefMenubarCheckbox?.addEventListener('change', () => {
+    if (prefMenubarCheckbox.checked) menuOpen = true;
+    syncMenuStage();
+  });
+
+  menuStageAction?.addEventListener('click', focusPrefsWindow);
+
+  const quitDemo = () => {
+    closePicker();
+    isQuit = true;
+    syncMenuStage();
+    relaunchBtn?.focus({ preventScroll: true });
+  };
+  menuQuitBtn?.addEventListener('click', quitDemo);
+  prefsQuitBtn?.addEventListener('click', quitDemo);
+
+  relaunchBtn?.addEventListener('click', () => {
+    isQuit = false;
+    if (!prefMenubarCheckbox || prefMenubarCheckbox.checked) menuOpen = true;
+    syncMenuStage();
+    pulsePrefs();
+  });
+
+  syncMenuStage();
+
   // Keep hero version text and Preferences -> About version synced with the latest GitHub Release.
-  let latestVersion = '0.1.4';
+  const fallbackVersion = '0.1.5';
+  const fallbackBuild = 6;
+  let latestVersion = fallbackVersion;
+
+  const compareVersions = (a, b) => {
+    const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
+    const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  };
+
   const applyVersion = (version, build) => {
-    if (!version) return;
+    if (!version || compareVersions(version, fallbackVersion) < 0) return;
+    if (compareVersions(version, fallbackVersion) === 0 && build && build < fallbackBuild) return;
     latestVersion = version;
     document.querySelectorAll('[data-app-version]').forEach((el) => {
       el.textContent = version;
@@ -242,9 +372,11 @@
       const build = published.length;
       if (!version) return;
       applyVersion(version, build);
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify({ version, build }));
-      } catch {}
+      if (compareVersions(version, fallbackVersion) >= 0) {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ version, build }));
+        } catch {}
+      }
     } catch {}
   })();
 
