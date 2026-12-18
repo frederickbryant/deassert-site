@@ -394,6 +394,9 @@ footer {
 }
 
 .nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
   padding: .45rem 1.05rem;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--btn-top) 0%, var(--btn-mid) 52%, var(--btn-bot) 100%);
@@ -437,46 +440,42 @@ footer {
 .app-icon {
   display: block;
   width: auto;
-  height: clamp(72px, 10vh, 92px);
-  margin: 0 auto 1.4rem;
+  height: clamp(92px, 13vh, 124px);
+  margin: 0 auto 1.75rem;
   border-radius: 23%;
   animation: rise-in .9s cubic-bezier(.2, .8, .2, 1) both;
 }
 
-.wordmark {
-  font-size: clamp(2.75rem, min(8.5vw, 13vh), 6.25rem);
-  font-weight: 750;
-  line-height: .95;
-  letter-spacing: -.025em;
-  padding-inline: .04em;
-  color: var(--text);
-  animation: rise-in 1s .08s cubic-bezier(.2, .8, .2, 1) both;
-}
-
 .tagline {
-  margin-top: 1rem;
-  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  max-width: 22ch;
+  font-size: clamp(1.85rem, 3.8vw, 3.15rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.028em;
   color: var(--text);
-  letter-spacing: -.01em;
-  animation: rise-in 1s .16s cubic-bezier(.2, .8, .2, 1) both;
+  animation: rise-in 1s .1s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .cta {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  margin-top: 1.85rem;
-  animation: rise-in 1s .24s cubic-bezier(.2, .8, .2, 1) both;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+  animation: rise-in 1s .2s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .button {
-  display: inline-block;
-  padding: .85rem 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .52rem;
+  padding: .85rem 1.85rem;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--btn-top) 0%, var(--btn-mid) 52%, var(--btn-bot) 100%);
   border: 1px solid var(--btn-edge);
   color: var(--on-green);
+  font-size: 1.0625rem;
   font-weight: 650;
   text-decoration: none;
   text-shadow: 0 1px 2px rgba(0, 45, 12, .28);
@@ -485,6 +484,15 @@ footer {
     inset 0 1px 0 rgba(255, 255, 255, .38),
     inset 0 -1px 0 rgba(0, 0, 0, .14);
   transition: transform .2s, filter .2s, box-shadow .2s, translate .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.btn-apple {
+  flex: none;
+  display: block;
+  width: .84em;
+  height: 1.02em;
+  fill: currentColor;
+  transform: translateY(-.06em);
 }
 
 .button:hover {
@@ -497,9 +505,15 @@ footer {
 }
 
 .text-link {
-  color: var(--text);
+  color: var(--body);
+  font-size: .96rem;
   font-weight: 550;
   text-decoration: none;
+  transition: color .2s;
+}
+
+.text-link:hover {
+  color: var(--text);
 }
 
 .text-link::after {
@@ -512,10 +526,23 @@ footer {
 }
 
 .fine {
-  margin-top: 1rem;
-  font-size: .875rem;
-  color: var(--body);
+  margin-top: 1.15rem;
+  font-size: .8125rem;
+  color: var(--muted);
   animation: rise-in 1s .3s both;
+}
+
+.fine a {
+  color: inherit;
+  text-decoration: none;
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) right bottom / 100% 1px no-repeat;
+  transition: color .2s ease, background-size .3s cubic-bezier(.19, 1, .22, 1);
+}
+
+.fine a:hover {
+  color: var(--text);
+  background-size: 0% 1px;
 }
 
 /* The centered loader icon: reveals red, traces to green, then mirrors the reveal to exit. */
@@ -1786,9 +1813,8 @@ footer {
   opacity: 0;
 }
 
-/* Intro sequence: only the centered icon is shown first, then it glides inline as type reveals and nav pops down. */
+/* Intro sequence: only the centered icon is shown first, then hero content reveals and nav pops down. */
 .js .app-icon,
-.js .wordmark,
 .js .tagline,
 .js .cta,
 .js .fine {
@@ -1796,24 +1822,20 @@ footer {
   transition: opacity .85s cubic-bezier(.2, .8, .2, 1), translate .85s cubic-bezier(.2, .8, .2, 1), filter .85s cubic-bezier(.2, .8, .2, 1);
 }
 
-.js .wordmark {
-  transition-delay: .12s;
-}
-
 .js .app-icon {
-  transition-delay: .18s;
+  transition-delay: .1s;
 }
 
 .js .tagline {
-  transition-delay: .26s;
+  transition-delay: .18s;
 }
 
 .js .cta {
-  transition-delay: .34s;
+  transition-delay: .28s;
 }
 
 .js .fine {
-  transition-delay: .4s;
+  transition-delay: .35s;
 }
 
 .js main>section:not(.hero),
@@ -1828,7 +1850,6 @@ footer {
 }
 
 .js.intro .app-icon,
-.js.intro .wordmark,
 .js.intro .tagline,
 .js.intro .cta,
 .js.intro .fine {
