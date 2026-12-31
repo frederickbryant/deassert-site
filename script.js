@@ -443,6 +443,41 @@
     });
   }
 
+  // ------------------------------------------------------------ Footer wordmark: bleed edge-to-edge across window
+  const giant = document.querySelector('.giant');
+  let giantText = giant?.querySelector('.giant-text');
+  if (giant && !giantText) {
+    const raw = giant.textContent.trim();
+    if (raw) {
+      giantText = document.createElement('span');
+      giantText.className = 'giant-text';
+      for (const ch of raw) {
+        const span = document.createElement('span');
+        span.className = 'giant-char';
+        span.textContent = ch;
+        giantText.appendChild(span);
+      }
+      giant.textContent = '';
+      giant.appendChild(giantText);
+    }
+  }
+  const fitGiant = () => {
+    if (!giant || !giantText) return;
+    const avail = giant.clientWidth;
+    const width = giantText.getBoundingClientRect().width;
+    if (!avail || !width) return;
+    const currentSize = parseFloat(getComputedStyle(giant).fontSize);
+    if (!currentSize) return;
+    giant.style.fontSize = `${(currentSize * (avail / width)).toFixed(2)}px`;
+  };
+  fitGiant();
+  document.fonts?.ready.then(fitGiant);
+  if (giant && 'ResizeObserver' in window) {
+    new ResizeObserver(fitGiant).observe(giant);
+  } else {
+    window.addEventListener('resize', fitGiant);
+  }
+
   if (reduce) return;   // the .js class is never added, so no content is hidden
 
   root.classList.add('js');
@@ -481,6 +516,70 @@
     });
   }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
   reveals.forEach((el) => io.observe(el));
+
+  if (giant) {
+    const footerEl = giant.closest('footer') || giant;
+    const giantChars = [...giant.querySelectorAll('.giant-char')];
+    const nChars = giantChars.length;
+    const charMid = (nChars - 1) / 2;
+    const minDist = nChars % 2 === 0 ? 0.5 : 0;
+    const maxDist = Math.max(1, charMid - minDist);
+    const charRanks = giantChars.map((_, i) => (Math.abs(i - charMid) - minDist) / maxDist);
+
+    let targetGiantP = 0;
+    let currentGiantP = -1;
+    let giantRaf = 0;
+
+    const computeGiantTarget = () => {
+      const gRect = giant.getBoundingClientRect();
+      const fRect = footerEl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const span = Math.max(40, fRect.bottom - gRect.top - 10);
+      const raw = (vh - gRect.top - 6) / span;
+      return Math.max(0, Math.min(1, raw));
+    };
+
+    const applyGiantFrame = (p) => {
+      for (let i = 0; i < nChars; i++) {
+        const start = charRanks[i] * 0.32;
+        const local = Math.max(0, Math.min(1, (p - start) / 0.68));
+        const eased = 1 - Math.pow(1 - local, 2.6);
+        const yPct = (1 - eased) * 105;
+        giantChars[i].style.transform = `translateY(${yPct.toFixed(2)}%)`;
+        giantChars[i].style.opacity = eased.toFixed(3);
+      }
+    };
+
+    const tickGiant = () => {
+      giantRaf = 0;
+      const diff = targetGiantP - currentGiantP;
+      if (Math.abs(diff) <= 0.0015) {
+        currentGiantP = targetGiantP;
+        applyGiantFrame(currentGiantP);
+        return;
+      }
+      currentGiantP += diff * 0.18;
+      applyGiantFrame(currentGiantP);
+      giantRaf = requestAnimationFrame(tickGiant);
+    };
+
+    const onGiantScroll = () => {
+      targetGiantP = computeGiantTarget();
+      if (currentGiantP < 0) {
+        currentGiantP = targetGiantP;
+        applyGiantFrame(currentGiantP);
+        return;
+      }
+      if (!giantRaf) giantRaf = requestAnimationFrame(tickGiant);
+    };
+
+    window.addEventListener('scroll', onGiantScroll, { passive: true });
+    window.addEventListener('resize', onGiantScroll);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(onGiantScroll).observe(document.body);
+    }
+    onGiantScroll();
+  }
 
   // ------------------------------------------------------------ Questions: eased expand / collapse
   document.querySelectorAll('.questions details').forEach((details) => {

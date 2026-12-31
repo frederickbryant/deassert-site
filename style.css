@@ -266,8 +266,7 @@ code {
   stroke: var(--red-fill);
 }
 
-section,
-footer {
+section {
   width: min(100% - 2.5rem, 70rem);
   margin-inline: auto;
 }
@@ -1758,8 +1757,7 @@ details p {
 /* ------------------------------------------------------------ Footer */
 
 footer {
-  padding: 2rem 0 0;
-  border-top: 1px solid var(--line);
+  width: 100%;
   overflow: hidden;
 }
 
@@ -1769,6 +1767,10 @@ footer {
   display: flex;
   justify-content: center;
   gap: 1.5rem;
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
   font-size: .9375rem;
 }
 
@@ -1787,20 +1789,41 @@ footer {
 }
 
 .giant {
-  margin-top: 2rem;
-  font-size: clamp(3.25rem, 17.2vw, 16rem);
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: .35rem 0 -.08em;
+  color: rgba(255, 255, 255, .06);
+  font-size: 25vw;
   font-weight: 750;
-  line-height: .8;
+  line-height: .82;
   letter-spacing: -.025em;
-  padding-inline: .04em;
-  text-align: center;
   white-space: nowrap;
-  background: linear-gradient(180deg, color-mix(in display-p3, var(--green-fill) 55%, transparent), transparent 85%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  overflow: hidden;
   user-select: none;
   pointer-events: none;
+}
+
+.giant-text {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.giant-char {
+  display: inline-block;
+}
+
+.giant-char:first-child {
+  margin-left: -.075em;
+}
+
+.giant-char:last-child {
+  margin-right: -.025em;
+}
+
+.js .giant-char {
+  transform: translateY(105%);
+  opacity: 0;
 }
 
 /* ------------------------------------------------------------ Motion that script.js drives */
